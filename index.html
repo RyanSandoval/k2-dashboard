@@ -3696,6 +3696,8 @@ body.ui2 #page-jots .jot-search::placeholder{color:var(--u-text-3)}
 
     <div class="page" id="page-review" style="max-width:720px;margin:0 auto;"></div>
 
+    <div class="page" id="page-brief-review" style="max-width:720px;margin:0 auto;"></div>
+
     <div class="page" id="page-clips" style="max-width:760px;margin:0 auto;">
       <div class="page-header">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -3901,6 +3903,7 @@ const K2_TOOLS = [
   { page:'reminders',       icon:'⏰', label:'Reminders',    group:'daily' },
   { page:'action-inbox',    icon:'🎯', label:'Action Inbox', group:'daily' },
   { page:'inbox',           icon:'📥', label:'Inbox',        group:'daily' },
+  { page:'brief-review',    icon:'🔎', label:'Brief Review', group:'daily' },
   { page:'notes',           icon:'📝', label:'Notes',        group:'daily' },
   { page:'planner',         icon:'🗓️', label:'Planner',      group:'daily' },
 
@@ -4835,6 +4838,7 @@ function navigateTo(page) {
   if (page === 'waiting') renderWaitingFor();
   if (page === 'requests') renderRequests();
   if (page === 'review') renderReviewPage();
+  if (page === 'brief-review') renderBriefReviewPage();
   if (page === 'completed') renderCompleted();
   if (page === 'planner') renderPlanner(window._plannerDate || getTodayStr());
   if (page === 'accomplishments') renderAccomplishments(window._acomplQ || getCurrentQuarter());
@@ -16276,6 +16280,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         window.history.replaceState({}, '', window.location.pathname);
       }
+      // Deep-link to a Brief Review card: ?review=ID (the page load is async, so wait for it)
+      const reviewParam = params.get('review');
+      if (reviewParam) {
+        navigateTo('brief-review');
+        _briefReviewReady.then(() => {
+          const el = document.getElementById(briefDomId(reviewParam));
+          if (!el) return showToast('Review item ' + reviewParam + ' not found');
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.style.transition = 'box-shadow 0.4s';
+          el.style.boxShadow = '0 0 0 2px var(--accent)';
+          setTimeout(() => { el.style.boxShadow = ''; }, 2200);
+        });
+        window.history.replaceState({}, '', window.location.pathname);
+      }
       // Deep-link to a source jot by date: ?jot-date=YYYY-MM-DD
       const jotDateParam = params.get('jot-date');
       if (jotDateParam) {
@@ -16301,6 +16319,93 @@ window.addEventListener('hashchange', () => {
   if (hashPage && document.getElementById('page-' + hashPage)) {
     navigateTo(hashPage);
   }
+});
+
+// ═══ Brief Review ═══
+// k2-data/brief-review.json: the Morning Brief cron appends items, this page only flips status.
+const BRIEF_FILE = 'brief-review.json';
+let BRIEF_REVIEW = { items: [] };
+let _briefReviewReady = Promise.resolve();
+const briefDomId = id => 'br-item-' + String(id).replace(/[^a-zA-Z0-9_-]/g, '_');
+
+async function loadBriefReview() {
+  try {
+    BRIEF_REVIEW = (await ghGetJsonFile(BRIEF_FILE)).data;
+  } catch (e) {
+    if (e.status !== 404) console.warn('[brief-review] load failed:', e);   // 404 = cron hasn't written yet
+    BRIEF_REVIEW = { items: [] };
+  }
+  if (!Array.isArray(BRIEF_REVIEW.items)) BRIEF_REVIEW.items = [];
+}
+
+function renderBriefReviewPage() {
+  _briefReviewReady = loadBriefReview().then(renderBriefReview);
+  return _briefReviewReady;
+}
+
+function renderBriefReview() {
+  const el = document.getElementById('page-brief-review');
+  if (!el) return;
+  const isOpen = i => i.status === 'open';
+  const items = BRIEF_REVIEW.items.slice().sort((a, b) =>
+    isOpen(b) - isOpen(a) || String(b.createdAt || b.date || '').localeCompare(String(a.createdAt || a.date || '')));
+  const url = u => /^https?:\/\//i.test(u || '') ? escapeHtml(u) : '';
+  const btn = (id, status, label) => `<button class="btn" data-id="${escapeHtml(id)}" data-br-status="${status}"
+    style="padding:5px 12px;font-size:12px;cursor:pointer;">${label}</button>`;
+  const card = i => {
+    const meta = [i.date, i.lane && 'Lane ' + i.lane, i.impact && i.impact + ' impact'].filter(Boolean).map(escapeHtml).join(' · ');
+    const links = [[i.sourceUrl, 'Source ↗'], [i.link, 'Link ↗']].filter(([u]) => url(u))
+      .map(([u, t]) => `<a href="${url(u)}" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;">${t}</a>`).join(' ');
+    return `<div class="card" id="${briefDomId(i.id)}" style="margin-bottom:12px;padding:14px;${isOpen(i) ? '' : 'opacity:0.6;'}">
+      <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;">
+        <span style="padding:1px 8px;border-radius:20px;font-size:11px;font-weight:700;background:var(--accent-surface);color:var(--accent);">${escapeHtml(i.kind || 'item')}</span>
+        <span class="ui-meta">${meta}</span>${isOpen(i) ? '' : `<span class="ui-meta" style="margin-left:auto;">${escapeHtml(i.status)}</span>`}
+      </div>
+      <div style="font-weight:600;font-size:14px;margin-bottom:6px;">${escapeHtml(i.title)}</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:8px;">${escapeHtml(i.summary)}</div>
+      ${(i.whatToCheck || []).length ? `<ul style="list-style:none;padding:0;margin:0 0 10px;font-size:13px;">${i.whatToCheck.map(c => `<li>☐ ${escapeHtml(c)}</li>`).join('')}</ul>` : ''}
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        ${isOpen(i) ? btn(i.id, 'reviewed', 'Reviewed') + btn(i.id, 'dismissed', 'Dismiss') : btn(i.id, 'open', 'Reopen')}
+        ${links}
+      </div></div>`;
+  };
+  el.innerHTML = `<div class="page-header"><h2>🔎 Brief Review</h2>
+    <p>${items.filter(isOpen).length} open · things from the Morning Brief that need your eyes</p></div>
+    ${items.map(card).join('') || '<div class="card" style="padding:14px;color:var(--text-dim);">Nothing to review.</div>'}`;
+}
+
+// Re-read the file right before writing so a cron append between load and click is not clobbered;
+// a 404 falls back to the in-memory copy, so the first write creates the file.
+async function setBriefStatus(id, status) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let cur = BRIEF_REVIEW, sha;
+    try { ({ data: cur, sha } = await ghGetJsonFile(BRIEF_FILE)); }
+    catch (e) { if (e.status !== 404) return showToast('Brief Review save failed: ' + e.message); }
+    const item = (cur.items || []).find(i => i.id === id);
+    if (!item) return showToast('Review item ' + id + ' not found');
+    item.status = status;
+    item.reviewedAt = status === 'open' ? null : new Date().toISOString();
+    cur.updatedAt = new Date().toISOString();
+    const res = await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/${BRIEF_FILE}`, {
+      method: 'PUT',
+      headers: ghHeaders(),
+      body: JSON.stringify({
+        message: `Brief review: ${id} ${status}`,
+        content: btoa(unescape(encodeURIComponent(JSON.stringify(cur, null, 2)))),
+        ...(sha && { sha }),
+      }),
+    });
+    if (res.status === 409 || res.status === 422) continue;   // raced a cron append, re-read and retry
+    if (!res.ok) return showToast('Brief Review save failed: ' + res.status);
+    BRIEF_REVIEW = cur;
+    return renderBriefReview();
+  }
+  showToast('Brief Review save failed: file kept changing');
+}
+
+document.getElementById('page-brief-review')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-br-status]');
+  if (b) setBriefStatus(b.dataset.id, b.dataset.brStatus);
 });
 
 // ═══ GTD Inbox ═══
