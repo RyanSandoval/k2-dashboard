@@ -5,7 +5,7 @@
 set -uo pipefail
 
 export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
-DIR="/Users/ryansandoval/.openclaw/workspace/k2-dashboard"
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
 GUARDIAN="$DIR/scripts/k2-data-guardian.sh"
 LOG="$DIR/logs/k2-data-guardian.log"
 CH="channel:1476441453394919587"   # #k2-dashboard

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 
 from playwright.sync_api import sync_playwright
 
-INDEX = "/Users/ryansandoval/k2-dashboard/index.html"
+INDEX = "./index.html"
 NOW = datetime.now(timezone.utc)
 
 

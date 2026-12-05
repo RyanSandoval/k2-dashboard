@@ -14,7 +14,7 @@ Both halves are control-tested: the check re-applies the old behaviour in the li
 requires the assertion to fail. A gate that passes against the bug is not a gate.
 """
 import sys
-sys.path.insert(0, "/Users/ryansandoval/k2-dashboard/spec/ui-rebuild/checks")
+sys.path.insert(0, "./spec/ui-rebuild/checks")
 from _boot import open_app
 from playwright.sync_api import sync_playwright
 

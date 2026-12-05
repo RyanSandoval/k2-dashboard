@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { withApp, report } from './page.mjs';
 
-const src = readFileSync('/Users/ryansandoval/k2-dashboard/index.html', 'utf8');
+const src = readFileSync('./index.html', 'utf8');
 
 // Classes as written in the source, including inside template literals.
 const used = new Set();

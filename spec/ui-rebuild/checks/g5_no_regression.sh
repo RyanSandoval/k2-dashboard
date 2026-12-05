@@ -3,7 +3,7 @@
 # agent results and task retirement shipped into it today; a restyle that breaks any of
 # them costs more than the design gains.
 set -u
-R=/Users/ryansandoval/k2-dashboard
+R=.
 fail=0
 run() { out=$("$@" 2>&1); rc=$?; echo "$out" | tail -1; [ $rc -ne 0 ] && fail=1; }
 

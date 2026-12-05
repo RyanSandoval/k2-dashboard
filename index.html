@@ -22,7 +22,7 @@ Current features: Notes (TipTap editors), Tasks (with extraction from notes/jots
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' cdn.jsdelivr.net esm.sh *.esm.sh us-assets.i.posthog.com us.i.posthog.com; style-src 'self' 'unsafe-inline' fonts.googleapis.com; connect-src 'self' api.github.com https://raw.githubusercontent.com esm.sh *.esm.sh us.i.posthog.com cdn.jsdelivr.net https://corsproxy.io; img-src 'self' data: blob: *; font-src 'self' data: fonts.gstatic.com; frame-src 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' cdn.jsdelivr.net esm.sh *.esm.sh us-assets.i.posthog.com us.i.posthog.com; style-src 'self' 'unsafe-inline' fonts.googleapis.com; connect-src 'self' api.github.com https://raw.githubusercontent.com esm.sh *.esm.sh us.i.posthog.com cdn.jsdelivr.net; img-src 'self' data: blob: *; font-src 'self' data: fonts.gstatic.com; frame-src 'none'; object-src 'none';">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>K2 Command Center</title>
@@ -256,6 +256,37 @@ Current features: Notes (TipTap editors), Tasks (with extraction from notes/jots
   .home-due-row b { color:var(--text); font-weight:600; }
   .home-due-time { color:var(--accent); font-weight:700; font-size:12px; white-space:nowrap; }
   .home-due-row.late .home-due-time { color:var(--red); }
+
+  /* Priorities Card */
+  .pr-card { margin:20px 0 24px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px; }
+  .pr-hd { font-size:15px; font-weight:700; letter-spacing:-0.01em; color:var(--text); margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; }
+  .pr-hd-icon { font-size:16px; margin-right:8px; }
+  .pr-top3 { margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--border-subtle); }
+  .pr-top3-label { font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent); font-weight:700; margin-bottom:8px; }
+  .pr-item { padding:8px 0; border-bottom:1px solid var(--border-subtle); }
+  .pr-item:last-child { border-bottom:0; }
+  .pr-item-row { display:flex; gap:10px; align-items:flex-start; }
+  .pr-code { font-size:11px; font-weight:800; color:var(--accent); background:var(--accent-surface); padding:2px 6px; border-radius:4px; flex-shrink:0; font-variant-numeric:tabular-nums; }
+  .pr-body { flex:1; min-width:0; }
+  .pr-title { font-size:13.5px; font-weight:600; color:var(--text); line-height:1.3; word-break:break-word; }
+  .pr-meta { font-size:11px; color:var(--text-muted); margin-top:2px; display:flex; gap:12px; flex-wrap:wrap; }
+  .pr-meta-item { display:flex; align-items:center; gap:4px; }
+  .pr-reason { font-size:12px; color:var(--text-dim); margin-top:4px; font-style:italic; }
+  .pr-quadrant { margin-top:16px; }
+  .pr-quadrant-hd { font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); font-weight:700; margin-bottom:8px; }
+  .pr-quadrant.do .pr-quadrant-hd { color:var(--accent); }
+  .pr-quadrant.schedule .pr-quadrant-hd { color:var(--green); }
+  .pr-quadrant.delegate .pr-quadrant-hd { color:var(--yellow); }
+  .pr-quadrant.drop .pr-quadrant-hd { color:var(--text-muted); }
+  .pr-compact-item { padding:6px 0; font-size:12px; border-bottom:1px solid var(--border-subtle); }
+  .pr-compact-item:last-child { border-bottom:0; }
+  .pr-compact-row { display:flex; gap:8px; align-items:baseline; }
+  .pr-compact-code { font-size:10px; font-weight:800; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+  .pr-compact-title { flex:1; color:var(--text-dim); }
+  .pr-done { margin-top:12px; padding-top:12px; border-top:1px solid var(--border-subtle); }
+  .pr-done-hd { font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--green); font-weight:700; margin-bottom:6px; }
+  .pr-done-item { font-size:11.5px; color:var(--text-muted); padding:4px 0; }
+  .pr-empty { text-align:center; padding:24px; color:var(--text-muted); font-size:13px; }
 
   .agent-result {
     display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;
@@ -2853,6 +2884,8 @@ body.ui2 #page-jots .jot-search::placeholder{color:var(--u-text-3)}
         <div class="home-sub" id="home-sub"></div>
       </div>
       <div id="home-due"></div>
+      <!-- Priorities Card -->
+      <div id="priorities-card" style="display:none;"></div>
       <div class="jot-search-wrap">
         <input type="text" id="jot-search" class="jot-search" placeholder="Search notes" oninput="debouncedFilterDailyDocs()" aria-label="Search notes">
       </div>
@@ -4323,6 +4356,23 @@ async function loadCronSnapshot() {
   }
 }
 
+async function loadPriorities() {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/priorities.json`, {
+      headers: ghHeaders()
+    });
+    if (!res.ok) return;                       // 404 when file doesn't exist yet
+    const file = await res.json();
+    const raw = (file.content || '').replace(/\n/g, '');
+    if (!raw) return;
+    const priorities = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw), c => c.charCodeAt(0))));
+    if (typeof priorities !== 'object' || !priorities) return;
+    DATA.priorities = priorities;
+  } catch (e) {
+    console.warn('[priorities] load failed:', e);
+  }
+}
+
 async function loadData() {
   if (!GH_TOKEN) return;
   try {
@@ -4440,6 +4490,7 @@ async function loadData() {
     DATA.repoScout = d.repoScout || null;
     DATA.k2Inbox = d.k2Inbox || null;
     await loadCronSnapshot();
+    await loadPriorities();
     window._dataLoaded = true;
     window.DATA = DATA; // expose to module scripts and other contexts
     renderAll();
@@ -12155,6 +12206,12 @@ async function fetchClipTitle(url) {
   const titleInput = document.getElementById('clip-title-input');
   if (!titleInput || titleInput.value.trim()) return; // don't overwrite manual entry
   try {
+    // SECURITY: corsproxy.io proxy disabled by default (third party sees private calendar URLs)
+    // To enable, set DATA.enableCalendarProxy = true in data.json
+    if (!DATA.enableCalendarProxy) {
+      console.warn('[calendar] corsproxy.io disabled for security. Set DATA.enableCalendarProxy=true to enable.');
+      return [];
+    }
     const resp = await fetch('https://corsproxy.io/?' + encodeURIComponent(url), { signal: AbortSignal.timeout(6000) });
     if (!resp.ok) return;
     const html = await resp.text();
@@ -12204,6 +12261,11 @@ function quickCaptureClip(url) {
   saveData();
   showToast('🔗 Clip saved');
   // Fetch title in background and update the clip
+  // SECURITY: corsproxy.io proxy disabled by default (third party sees private calendar URLs)
+  if (!DATA.enableCalendarProxy) {
+    console.warn('[calendar] corsproxy.io disabled for security. Set DATA.enableCalendarProxy=true to enable.');
+    return;
+  }
   fetch('https://corsproxy.io/?' + encodeURIComponent(url), { signal: AbortSignal.timeout(6000) })
     .then(r => r.ok ? r.text() : '')
     .then(html => {
@@ -13910,8 +13972,18 @@ function renderHome() {
 
   const startEl = document.getElementById('home-start');
   if (startEl) {
-    startEl.className = picks.length ? 'home-start' : '';
-    startEl.innerHTML = picks.length ? '<div class="home-start-hd">Start here</div>' + picks.map(p =>
+    // Hide old pile: filter out tasks at default priority (urgency=2, importance=2) unless they're recent
+    const recentThreshold = Date.now() - (7 * 24 * 60 * 60 * 1000); // 7 days ago
+    const freshPicks = picks.filter(p => {
+      const task = (DATA.tasks || []).find(t => t && t.id === p.id);
+      if (!task) return true; // keep non-task picks
+      const isDefaultPriority = (task.urgency === 2 || !task.urgency) && (task.importance === 2 || !task.importance);
+      if (!isDefaultPriority) return true; // keep tasks with non-default priority
+      const taskDate = task.createdAt ? new Date(task.createdAt).getTime() : 0;
+      return taskDate > recentThreshold; // only show default-priority tasks if recent
+    });
+    startEl.className = freshPicks.length ? 'home-start' : '';
+    startEl.innerHTML = freshPicks.length ? '<div class="home-start-hd">Start here</div>' + freshPicks.map(p =>
       `<div class="home-pick"><div class="home-pick-body">
          <div class="home-pick-t">${escapeHtml(p.text)}</div>
          <div class="home-pick-why">${p.why}</div>
@@ -13927,6 +13999,91 @@ function renderHome() {
     bits.push(`${open} open`);
     sub.textContent = bits.join(' · ');
   }
+}
+
+function renderPriorities() {
+  const card = document.getElementById('priorities-card');
+  if (!card) return;
+  
+  const priorities = DATA.priorities;
+  if (!priorities || !priorities.items || !Array.isArray(priorities.items)) {
+    card.style.display = 'none';
+    return;
+  }
+
+  card.style.display = 'block';
+  
+  const top3Codes = priorities.top3 || [];
+  const top3Items = top3Codes.map(code => priorities.items.find(item => item.code === code)).filter(Boolean);
+  
+  // Group by quadrant
+  const byQuadrant = {
+    do: priorities.items.filter(item => item.quadrant === 'do' && !top3Codes.includes(item.code)),
+    schedule: priorities.items.filter(item => item.quadrant === 'schedule' && !top3Codes.includes(item.code)),
+    delegate: priorities.items.filter(item => item.quadrant === 'delegate' && !top3Codes.includes(item.code)),
+    drop: priorities.items.filter(item => item.quadrant === 'drop' && !top3Codes.includes(item.code))
+  };
+  
+  const renderItem = (item, compact = false) => {
+    if (compact) {
+      return `<div class="pr-compact-item">
+        <div class="pr-compact-row">
+          <span class="pr-compact-code">${escapeHtml(item.code)}</span>
+          <span class="pr-compact-title">${escapeHtml(item.title)}</span>
+        </div>
+      </div>`;
+    }
+    
+    const when = item.when ? new Date(item.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+    return `<div class="pr-item">
+      <div class="pr-item-row">
+        <span class="pr-code">${escapeHtml(item.code)}</span>
+        <div class="pr-body">
+          <div class="pr-title">${escapeHtml(item.title)}</div>
+          <div class="pr-meta">
+            <span class="pr-meta-item">📋 ${escapeHtml(item.project)}</span>
+            ${item.nextStep ? `<span class="pr-meta-item">→ ${escapeHtml(item.nextStep)}</span>` : ''}
+            ${when ? `<span class="pr-meta-item">📅 ${when}</span>` : ''}
+          </div>
+          ${item.reason ? `<div class="pr-reason">${escapeHtml(item.reason)}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  };
+  
+  let html = '<div class="pr-card">';
+  html += '<div class="pr-hd"><span><span class="pr-hd-icon">🎯</span>Priorities</span></div>';
+  
+  if (top3Items.length > 0) {
+    html += '<div class="pr-top3">';
+    html += '<div class="pr-top3-label">Top 3</div>';
+    html += top3Items.map(item => renderItem(item, false)).join('');
+    html += '</div>';
+  }
+  
+  // Eisenhower quadrants (compact view)
+  const quadrantLabels = { do: 'Do Now', schedule: 'Schedule', delegate: 'Delegate', drop: 'Drop' };
+  for (const [key, items] of Object.entries(byQuadrant)) {
+    if (items.length > 0) {
+      html += `<div class="pr-quadrant ${key}">`;
+      html += `<div class="pr-quadrant-hd">${quadrantLabels[key]}</div>`;
+      html += items.map(item => renderItem(item, true)).join('');
+      html += '</div>';
+    }
+  }
+  
+  // Done this week
+  if (priorities.done && priorities.done.length > 0) {
+    html += '<div class="pr-done">';
+    html += '<div class="pr-done-hd">✓ Done this week</div>';
+    html += priorities.done.map(item => 
+      `<div class="pr-done-item">${escapeHtml(item.code)} ${escapeHtml(item.title)}</div>`
+    ).join('');
+    html += '</div>';
+  }
+  
+  html += '</div>';
+  card.innerHTML = html;
 }
 
 // Pull a pick into today's note so it becomes something you are actually doing.
@@ -14035,6 +14192,9 @@ function renderDailyDocs() {
 
   // Render the live brief panel (above the editor). This replaces the in-doc brief.
   try { renderDailyBriefPanel(); } catch(_) {}
+
+  // Render the priorities card
+  try { renderPriorities(); } catch(_) {}
 
   // If we stripped a legacy brief block from today's content, persist + refresh the editor.
   if (stripped) {
@@ -16016,6 +16176,12 @@ async function fetchGCalEvents() {
   const icsUrl = localStorage.getItem('k2_gcal_ics');
   if (!icsUrl) { window._gcalEvents = []; return; }
   try {
+    // SECURITY: corsproxy.io proxy disabled by default (third party sees private calendar URLs)
+    if (!DATA.enableCalendarProxy) {
+      console.warn('[calendar] corsproxy.io disabled for security. Set DATA.enableCalendarProxy=true to enable.');
+      if (typeof showToast === 'function') showToast('Calendar sync disabled for security');
+      return;
+    }
     const proxyUrl = 'https://corsproxy.io/?' + encodeURIComponent(icsUrl);
     const res = await fetch(proxyUrl);
     if (!res.ok) throw new Error('Fetch failed: ' + res.status);

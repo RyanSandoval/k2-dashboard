@@ -35,7 +35,7 @@ def main():
             body=json.dumps({"sha": "stub",
                              "content": b64(SNAP if "cron-snapshot" in r.request.url else DATA)})))
         page.add_init_script("localStorage.setItem('k2auth','true');localStorage.setItem('gh_token','stub');")
-        page.goto("file:///Users/ryansandoval/k2-dashboard/index.html")
+        page.goto("file://./index.html")
         page.wait_for_function("window._dataLoaded === true", timeout=25000)
         page.click('.nav-item[data-page="jots"]')
         try:

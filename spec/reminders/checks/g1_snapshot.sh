@@ -7,7 +7,7 @@
 # in the script itself — and did not, when an apostrophe in a jq comment froze the live
 # snapshot. Test the artifact, not a copy of part of it.
 set -euo pipefail
-SNAP=/Users/ryansandoval/.openclaw/workspace/scripts/k2-cron-snapshot.sh
+SNAP=./
 OUT=$(mktemp /tmp/g1_out_XXXX.json)
 trap 'rm -f "$OUT"' EXIT
 
