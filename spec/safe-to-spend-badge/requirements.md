@@ -7,7 +7,7 @@
 
 **Source-of-truth coordination:** The safe-to-spend math + fixed-cost derivation live in `family-finance/` (emitter `src/skills/k2-snapshot.ts`, config `data/fixed-costs.json`). This spec covers that emitter extension AND the K2 render surface. Builds on [[family-finance-card]] (REQ-007 snapshot cron) which already delivers `DATA.familyFinanceSnapshot`.
 
-**Why this exists:** Ryan manually subtracts rent + ~$885 CC minimums every time he reads safe-to-spend, because rent posts as a miscategorized "Subscriptions" charge (merchant `Bilt Eqr Web Pay`) that the recurring-pattern detector never catches, and CC/loan minimums aren't projected as outflows. The raw figure is therefore overstated by ~$5K every time. This bakes the correction into the surface he already looks at.
+**Why this exists:** The user manually subtracts rent + monthly CC minimums every time they read safe-to-spend, because rent posts as a miscategorized "Subscriptions" charge that the recurring-pattern detector never catches, and CC/loan minimums aren't projected as outflows. The raw figure is therefore overstated. This bakes the correction into the surface they already look at.
 
 ---
 
@@ -26,17 +26,17 @@
 ### REQ-003 — CC minimums are derived, never hardcoded
 `ccMinimums` **shall** be the sum of `minimum_payment` across all `debts.json` entries whose joined account (`debts[].account_id` → accounts) has `kind === "credit"`. Controlled by config flag `includeCcMinimums`.
 
-**Acceptance:** With the current data set, `ccMinimums === 885`. Adding/removing a credit card in debts.json changes the figure on the next run with no code edit.
+**Acceptance:** The sum of minimum_payment across all credit accounts equals the derived ccMinimums. Adding/removing a credit card in debts.json changes the figure on the next run with no code edit.
 
 ### REQ-004 — Auto-loan is derived from the loan account
 `autoLoan` **shall** be the sum of `minimum_payment` across debts whose joined account has `kind === "loan"`. Controlled by config flag `includeAutoLoan`.
 
-**Acceptance:** With the current data set, `autoLoan === 1042` (SchoolsFirst Tesla). Setting `includeAutoLoan:false` makes it `0`.
+**Acceptance:** The sum of minimum_payment across all loan accounts equals the derived autoLoan. Setting `includeAutoLoan:false` makes it `0`.
 
 ### REQ-005 — Rent is detected from transactions, with config fallback
 `rent` **shall** be resolved in this precedence: (1) `config.rent.overrideMonthly` if non-null; else (2) observed trailing average of transactions whose `merchant_normalized` matches `config.rent.merchantMatch` (case-insensitive), averaged over complete prior calendar months in a 4-month lookback, when `detectFromTransactions` is true and at least one prior month matched; else (3) `config.rent.expectedMonthly`. `rentSource` **shall** record which path produced the value (`"override" | "observed" | "config"`).
 
-**Acceptance:** With current data (Mar $3,000, Apr $3,348.36, May $3,175 of `Bilt Eqr Web Pay`), observed rent ≈ `$3,174.45` and `rentSource === "observed"`. Deleting all matched txns falls back to `expectedMonthly` with `rentSource === "config"`.
+**Acceptance:** With sample test data showing matching transactions across multiple months, observed rent equals the average and `rentSource === "observed"`. Deleting all matched txns falls back to `expectedMonthly` with `rentSource === "config"`.
 
 ### REQ-006 — Config file is editable without code change
 A new `family-finance/data/fixed-costs.json` **shall** hold rent config + the two include flags + `redThresholdPct`. Changing rent or a flag and re-running the emitter **shall** change the output with no rebuild.
@@ -46,7 +46,7 @@ A new `family-finance/data/fixed-costs.json` **shall** hold rent config + the tw
 ### REQ-007 — deltaPct + red threshold
 `deltaPct` **shall** be `round2(total / raw * 100)` when `raw > 0`, else `0`. The UI **shall** style the badge red when `deltaPct > redThresholdPct` (default 20).
 
-**Acceptance:** raw $5,200, total $5,101 → deltaPct ≈ 98.1 → badge red. raw $30,000, total $5,101 → deltaPct ≈ 17.0 → badge not red.
+**Acceptance:** When total fixed costs are >20% of raw safe-to-spend, deltaPct exceeds threshold and badge shows red. When fixed costs are <20%, badge is not red.
 
 ### REQ-008 — Badge renders on the Finance card
 The Finance card **shall** render the badge showing the corrected figure prominently, the raw figure de-emphasized beside it, the delta chip (`−$X (Y%)`), and a one-line breakdown of the three subtracted components.

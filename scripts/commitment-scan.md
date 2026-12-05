@@ -43,7 +43,7 @@ STEP 3 — Extract + enrich. For each genuine commitment produce an object:
 
 STEP 4 — Merge into tasks (deterministic, deduped):
   Run:
-    `python3 /Users/ryansandoval/.openclaw/workspace/k2-dashboard/scripts/commitment_sync.py \
+    `python3 ./scripts/commitment_sync.py \
        --commitments /tmp/commitments-enriched.json --write \
        --message "Commitments sync $(date +%F)"`
   The script fetches live data.json, computes commitmentKey, appends new / updates open /

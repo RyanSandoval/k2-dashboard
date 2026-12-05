@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { withApp, report } from './page.mjs';
 
-const src = readFileSync('/Users/ryansandoval/k2-dashboard/index.html', 'utf8');
+const src = readFileSync('./index.html', 'utf8');
 // Hex was not the only way out of the token system: rgba() and hsl() bypass it too,
 // which is how a raw rgba(0,0,0,0.7) scrim survived the first pass unnoticed.
 const literal = /(#[0-9a-fA-F]{3,8}\b|\brgba?\(\s*\d|\bhsla?\(\s*\d)/;

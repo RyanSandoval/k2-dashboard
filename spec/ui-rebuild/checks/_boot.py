@@ -21,7 +21,7 @@ def open_app(pw, ui2=True, scheme="dark", width=1440):
     # never touched the setting actually loads — the state every new browser starts in.
     pref = "" if ui2 is None else f"localStorage.setItem('k2.ui2','{'1' if ui2 else '0'}');"
     pg.add_init_script("localStorage.setItem('k2auth','true');localStorage.setItem('gh_token','stub');" + pref)
-    pg.goto("file:///Users/ryansandoval/k2-dashboard/index.html")
+    pg.goto("file://./index.html")
     pg.wait_for_function("window._dataLoaded === true", timeout=30000)
     pg.wait_for_timeout(900)
     return b, pg

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const html = readFileSync('/Users/ryansandoval/k2-dashboard/index.html', 'utf8');
+const html = readFileSync('./index.html', 'utf8');
 const re = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi;
 let m, checked = 0, failures = [];
 while ((m = re.exec(html))) {

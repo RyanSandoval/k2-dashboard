@@ -2,7 +2,7 @@
 // taxonomy rather than duplicating it. Ryan kept all 34 surfaces twice; a rail that drifts
 // from K2_TOOLS turns this redesign into a deletion he did not agree to.
 import fs from 'node:fs';
-const src = fs.readFileSync('/Users/ryansandoval/k2-dashboard/index.html', 'utf8');
+const src = fs.readFileSync('./index.html', 'utf8');
 const fail = m => { console.log('G1 FAIL: ' + m); process.exit(1); };
 
 const tools = [...src.matchAll(/\{\s*page:'([\w-]+)',\s*icon:'[^']*',\s*label:'([^']*)',\s*group:'(\w+)'/g)]

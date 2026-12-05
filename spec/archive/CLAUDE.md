@@ -35,7 +35,7 @@ DIVERGENCE PROTOCOL:
 
 **Scope:** The Archive/Delete subsystem ONLY. The k2-dashboard nav refactor (Phases 1-4) is parallel and NOT governed by these specs — those live in chat + `~/.claude/.../memory/project_k2_nav_refactor.md`.
 
-**Codebase location:** `/Users/ryansandoval/.openclaw/workspace/k2-dashboard/index.html` (single-file SPA). Renderers + helpers all in this one file.
+**Codebase location:** `./index.html` (single-file SPA). Renderers + helpers all in this one file.
 
 **Data location:** Private GitHub repo `RyanSandoval/k2-data`, file `data.json`. K2Archive mutations flow through `saveData()`.
 

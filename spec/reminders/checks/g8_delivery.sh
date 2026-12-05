@@ -2,7 +2,7 @@
 # G8 — remind_fire.sh must hit BOTH channels, and neither may be able to suppress the
 # other. Runs the real script against stubs so no test message reaches Discord.
 set -uo pipefail
-WRAP=/Users/ryansandoval/.openclaw/workspace/scripts/remind_fire.sh
+WRAP=./
 W=$(mktemp -d /tmp/g8_XXXX); trap 'rm -rf "$W"' EXIT
 FAIL=0
 note() { echo "  $1"; FAIL=1; }
