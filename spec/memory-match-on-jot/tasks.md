@@ -4,7 +4,7 @@
 
 **Version:** v0.1 (2026-06-21) — implemented in PR #12; corrected 2026-08-30, see requirements.md "Deviations"
 **Implements:** requirements.md + design.md
-**Repo:** `/Users/ryansandoval/k2-dashboard/index.html` (single-file)
+**Repo:** `./index.html` (single-file)
 **Branch convention:** `feature/memory-match-on-jot`
 
 ---

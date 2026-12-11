@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-05",
+  "updatedAt": "2026-12-05T14:30:00Z",
+  "top3": ["W1", "P2", "D1"],
+  "items": [
+    {
+      "code": "W1",
+      "title": "Deploy homepage redesign",
+      "project": "website",
+      "quadrant": "do",
+      "rank": 1,
+      "nextStep": "Review final mockups with team",
+      "when": "2026-12-05",
+      "reason": "Launch scheduled for Monday",
+      "status": "open"
+    },
+    {
+      "code": "P2",
+      "title": "Q4 budget review",
+      "project": "planning",
+      "quadrant": "do",
+      "rank": 2,
+      "nextStep": "Schedule meeting with finance",
+      "when": "2026-12-08",
+      "reason": "Due end of week",
+      "status": "open"
+    },
+    {
+      "code": "D1",
+      "title": "Update team calendar",
+      "project": "admin",
+      "quadrant": "schedule",
+      "rank": 3,
+      "nextStep": "Assign to assistant",
+      "when": "2026-12-06",
+      "reason": "Low priority, can be delegated",
+      "status": "open"
+    },
+    {
+      "code": "M1",
+      "title": "Review vendor proposals",
+      "project": "operations",
+      "quadrant": "schedule",
+      "rank": 4,
+      "nextStep": "Compare pricing and features",
+      "when": "2026-12-10",
+      "reason": "Need to decide by end of month",
+      "status": "open"
+    },
+    {
+      "code": "T1",
+      "title": "Team feedback survey",
+      "project": "hr",
+      "quadrant": "delegate",
+      "rank": 5,
+      "nextStep": "Hand off to HR manager",
+      "when": "2026-12-12",
+      "reason": "Can be handled by team",
+      "status": "open"
+    }
+  ],
+  "done": [
+    {
+      "code": "W3",
+      "title": "Review accessibility audit",
+      "doneAt": "2026-12-04T16:30:00Z"
+    },
+    {
+      "code": "P1",
+      "title": "Approve Q3 expenses",
+      "doneAt": "2026-12-03T14:15:00Z"
+    }
+  ]
+}

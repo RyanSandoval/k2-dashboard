@@ -3,7 +3,7 @@
 // values off-scale) while still looking better than what they replaced. Looking better is
 // not the same as being designed, which is why this is a gate and not a preference.
 import fs from 'node:fs';
-const src = fs.readFileSync('/Users/ryansandoval/k2-dashboard/index.html', 'utf8');
+const src = fs.readFileSync('./index.html', 'utf8');
 const fail = m => { console.log('G3 FAIL: ' + m); process.exit(1); };
 
 const a = src.indexOf('<style id="ui2-design-system">');

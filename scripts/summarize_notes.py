@@ -29,7 +29,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 REPO = "RyanSandoval/k2-data"
-LOG_DIR = Path("/Users/ryansandoval/.openclaw/workspace/k2-dashboard/logs")
+LOG_DIR = Path("./logs")
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 MODEL = "haiku"  # claude CLI alias → claude-cli/claude-haiku-4-5

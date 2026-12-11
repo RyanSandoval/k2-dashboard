@@ -16,7 +16,7 @@ Four controls are built in: drop a run, mark the seed as plan-sync, restore Date
 ids, and empty the store. Each must fail the matching assertion.
 """
 import sys
-sys.path.insert(0, "/Users/ryansandoval/k2-dashboard/spec/ui-rebuild/checks")
+sys.path.insert(0, "./spec/ui-rebuild/checks")
 from _boot import open_app
 from playwright.sync_api import sync_playwright
 

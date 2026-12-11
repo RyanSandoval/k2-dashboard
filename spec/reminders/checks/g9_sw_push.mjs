@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const src = readFileSync('/Users/ryansandoval/k2-dashboard/sw.js', 'utf8');
+const src = readFileSync('./sw.js', 'utf8');
 const fails = [];
 const handlers = {};
 const shown = [];

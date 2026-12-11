@@ -14,7 +14,7 @@ import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const NODE_MODULES = '/Users/ryansandoval/mkt-ai-lab/review-runner/node_modules';
+const NODE_MODULES = './';
 
 let chromium;
 try {
@@ -25,7 +25,7 @@ try {
   process.exit(2);
 }
 
-const ROOT = '/Users/ryansandoval/k2-dashboard';
+const ROOT = '.';
 
 // Served over HTTP, not file://. Chrome refuses to run <script type="module"> from
 // a file:// origin, so the Tiptap block never executed and window._todayEditor was
@@ -48,7 +48,7 @@ async function serve() {
 }
 
 export const APP = 'served at runtime';
-export const DATA_FILE = '/Users/ryansandoval/k2-data/data.json';
+export const DATA_FILE = './';
 
 // DATA is a `let` binding, not a window property. The app mirrors it onto window.DATA
 // and keeps that in sync, but assigning window.DATA from outside only moves the mirror

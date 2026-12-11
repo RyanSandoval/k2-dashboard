@@ -202,7 +202,7 @@ def main():
     ap.add_argument("--out-tasks", dest="out_tasks", default="/tmp/commit-tasks.json")
     ap.add_argument("--out-meta", dest="out_meta", default="/tmp/commit-meta.json")
     ap.add_argument("--writer",
-                    default="/Users/ryansandoval/.openclaw/workspace/scripts/k2_data_set.py")
+                    default="./scripts/k2_data_set.py")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--message")
     ap.add_argument("--now-ms", dest="now_ms", type=int)

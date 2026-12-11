@@ -20,7 +20,7 @@ Controls: replace _mergeUserFlags with the old unconditional `DATA[k] = server[k
 (1, 2, 3, 5 must fail), and with "local always wins" (4 must fail).
 """
 import base64, json, sys
-sys.path.insert(0, "/Users/ryansandoval/k2-dashboard/spec/ui-rebuild/checks")
+sys.path.insert(0, "./spec/ui-rebuild/checks")
 from _boot import open_app, b64
 from playwright.sync_api import sync_playwright
 

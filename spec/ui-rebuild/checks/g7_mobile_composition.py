@@ -45,7 +45,7 @@ def boot(pw, flag="1"):
                          "content": b64(SNAP if "cron-snapshot" in r.request.url else DATA)})))
     pg.add_init_script("localStorage.setItem('k2auth','true');localStorage.setItem('gh_token','stub');"
                        f"localStorage.setItem('k2.ui2','{flag}');")
-    pg.goto("file:///Users/ryansandoval/k2-dashboard/index.html")
+    pg.goto("file://./index.html")
     pg.wait_for_function("window._dataLoaded === true", timeout=30000)
     pg.wait_for_timeout(1500)
     return b, pg

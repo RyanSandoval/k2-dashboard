@@ -13,24 +13,24 @@ never outrank a template match. These gates cover the fix and, more importantly,
 the check can still fail.
 
 - [x] G1: boilerplate strips to nothing, scoring is length-neutral, and coincidence is rejected
-  CHECK: node /Users/ryansandoval/k2-dashboard/spec/memory-match-on-jot/checks/g1_scoring.mjs
+  CHECK: node ./spec/memory-match-on-jot/checks/g1_scoring.mjs
   EXPECT: G1 PASS
-  EVIDENCE: exit=0; shell=/bin/sh; cwd=/Users/ryansandoval/k2-dashboard/spec/memory-match-on-jot; path=3310fa59fcbb/13 entries; output=G1 PASS: boilerplate stripped to nothing, scoring is length-neutral where jaccard scored 0.029, fewer than 3 shared terms rejected (13 assertions)
+  EVIDENCE: exit=0; shell=/bin/sh; cwd=./ path=3310fa59fcbb/13 entries; output=G1 PASS: boilerplate stripped to nothing, scoring is length-neutral where jaccard scored 0.029, fewer than 3 shared terms rejected (13 assertions)
 
 - [x] G2: on Ryan's live data no nudge fires on boilerplate, real recall survives, and the pre-fix code fails this same check
-  CHECK: node /Users/ryansandoval/k2-dashboard/spec/memory-match-on-jot/checks/g2_realdata.mjs
+  CHECK: node ./spec/memory-match-on-jot/checks/g2_realdata.mjs
   EXPECT: G2 PASS
-  EVIDENCE: exit=0; shell=/bin/sh; cwd=/Users/ryansandoval/k2-dashboard/spec/memory-match-on-jot; path=3310fa59fcbb/13 entries; output=2026-07-22 -> note:Create new jira ticket  shared=create,ticket,all,cruise,destination,pages | 2026-07-16 -> note:1:1 with Tim  shared=mdf,send,link,khalid
+  EVIDENCE: exit=0; shell=/bin/sh; cwd=./ path=3310fa59fcbb/13 entries; output=2026-07-22 -> note:Create new jira ticket  shared=create,ticket,all,cruise,destination,pages | 2026-07-16 -> note:1:1 with Tim  shared=mdf,send,link,khalid
 
 - [x] G3: index.html parses and the nudge is wired to the today editor, with no stale threshold left behind
-  CHECK: node /Users/ryansandoval/k2-dashboard/spec/memory-match-on-jot/checks/g3_wiring.mjs
+  CHECK: node ./spec/memory-match-on-jot/checks/g3_wiring.mjs
   EXPECT: G3 PASS
-  EVIDENCE: exit=0; shell=/bin/sh; cwd=/Users/ryansandoval/k2-dashboard/spec/memory-match-on-jot; path=3310fa59fcbb/13 entries; output=G3 PASS: nudge markup present under today's editor, debounce hooked into onUpdate, boilerplate stripping applied to jot + both candidate kinds, no stale 0.12 literal, all 8 inline script blocks parse
+  EVIDENCE: exit=0; shell=/bin/sh; cwd=./ path=3310fa59fcbb/13 entries; output=G3 PASS: nudge markup present under today's editor, debounce hooked into onUpdate, boilerplate stripping applied to jot + both candidate kinds, no stale 0.12 literal, all 8 inline script blocks parse
 
 - [x] G4: the full check stays inside its 100ms main-thread budget on the real corpus
-  CHECK: node /Users/ryansandoval/k2-dashboard/spec/memory-match-on-jot/checks/g4_perf.mjs
+  CHECK: node ./spec/memory-match-on-jot/checks/g4_perf.mjs
   EXPECT: G4 PASS
-  EVIDENCE: exit=0; shell=/bin/sh; cwd=/Users/ryansandoval/k2-dashboard/spec/memory-match-on-jot; path=3310fa59fcbb/13 entries; output=G4 PASS: 22 notes + 30 daily docs scored in 0.6ms median, 1.0ms worst of 20 runs (budget 100ms)
+  EVIDENCE: exit=0; shell=/bin/sh; cwd=./ path=3310fa59fcbb/13 entries; output=G4 PASS: 22 notes + 30 daily docs scored in 0.6ms median, 1.0ms worst of 20 runs (budget 100ms)
 
 Notes:
 - G2 loads the real block out of index.html rather than reimplementing it, and its

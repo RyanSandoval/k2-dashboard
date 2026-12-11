@@ -1,5 +1,5 @@
 // K-2 Command Center Service Worker
-const CACHE_NAME = 'k2-hq-v78-brief-review';
+const CACHE_NAME = 'k2-hq-v79-priorities';
 const ASSETS = [
   './',
   './index.html',
