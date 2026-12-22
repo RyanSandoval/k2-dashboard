@@ -2236,6 +2236,12 @@ Current features: Notes (TipTap editors), Tasks (with extraction from notes/jots
       justify-content: center;
     }
   }
+
+  /* ui-010: taller hit area for wrapped links in notes. Vertical padding on an
+     inline element grows the tap box without moving any text. */
+  @media (max-width: 768px) {
+    .daily-doc-editor .ProseMirror a { padding-block: 4px; }
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" integrity="sha384-NrKB+u6Ts6AtkIhwPixiKTzgSKNblyhlk0Sohlgar9UHUBzai/sgnNNWWd291xqt" crossorigin="anonymous"></script>
 <style id="ui2-design-system">
